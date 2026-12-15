@@ -71,7 +71,7 @@ do
 	   then
 	       found=2
 	   fi;;
-	2)  if [ $i = "libxyce.a" ]
+	2)  if [ $i = "libxyce.a" -o $i = "libxyce.so" -o $i = "libxyce.dylib" ]
 	    then
 		val="-lxyce"
 	    else
