@@ -133,6 +133,7 @@ ActSimCore::ActSimCore (Process *p, SDF *sdf)
   }
 
   A_INIT (_rand_init);
+  A_INIT (_rand_pair);
   
   if (!p) {
     root_is_ns = 1;
@@ -283,6 +284,7 @@ ActSimCore::~ActSimCore()
   Assert (_rootsi, "What");
 
   A_FREE (_rand_init);
+  A_FREE (_rand_pair);
   
   for (int i=0; i < A_LEN (_rootsi->bnl->used_globals); i++) {
     act_booleanized_var_t *v;
@@ -869,6 +871,7 @@ void ActSimCore::_add_spec (ActSimObj *obj, act_spec *s)
       const char *tmp = act_spec_string (s->type);
       if (strcmp (tmp, "mk_exclhi") == 0 || strcmp (tmp, "mk_excllo") == 0 ||
 	  strcmp (tmp, "rand_init") == 0 || strcmp (tmp, "hazard") == 0 ||
+	  strcmp (tmp, "rand_pair") == 0 ||
 	  (ActExclMonitor::enable &&
 	   (strcmp (tmp, "exclhi") == 0 || strcmp (tmp, "excllo") == 0))) {
 
@@ -974,6 +977,9 @@ void ActSimCore::_add_spec (ActSimObj *obj, act_spec *s)
 	}
 	else if (strcmp (tmp, "rand_init") == 0) {
 	  _add_rand_init (idx, A_LEN (idx));
+	}
+	else if (strcmp (tmp, "rand_pair") == 0) {
+	  _add_rand_pair (idx, A_LEN (idx));
 	}
 	else {
 	  _add_hazard (idx, A_LEN (idx));
@@ -2129,6 +2135,21 @@ void ActSimCore::_add_rand_init (int *ids, int sz)
     A_NEW (_rand_init, int);
     A_NEXT (_rand_init) = ids[i];
     A_INC (_rand_init);
+  }
+}
+
+/*
+  ids for rand_pair init
+*/
+void ActSimCore::_add_rand_pair (int *ids, int sz)
+{
+  for (int i=0; i < sz/2; i++) {
+    A_NEW (_rand_pair, int);
+    A_NEXT (_rand_pair) = ids[2*i];
+    A_INC (_rand_pair);
+    A_NEW (_rand_pair, int);
+    A_NEXT (_rand_pair) = ids[2*i+1];
+    A_INC (_rand_pair);
   }
 }
 

@@ -755,6 +755,7 @@ protected:
 			 int root, int a, int b, Expr *, int *extra);
   void _add_excl (int type, int *ids, int sz);
   void _add_rand_init (int *ids, int sz);
+  void _add_rand_pair (int *ids, int sz);
   void _add_hazard (int *ids, int sz);
   void _add_monitor_excl (ActSimObj *obj, int type, int *ids,
 			  act_connection **cids, int sz);
@@ -789,6 +790,7 @@ protected:
   int _black_box_mode;
 
   A_DECL (int, _rand_init);
+  A_DECL (int, _rand_pair); /* x, x_ pairs */
 
   struct pHashtable *_sdf_errs;	/* sdf errors */
 
@@ -831,6 +833,9 @@ public:
 
   
 private:
+  void _init_randpairs ();
+  
+  
   list_t *_init_simobjs;
 };
 

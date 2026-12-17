@@ -148,6 +148,35 @@ static void _init_prs_objects (ActInstTable *I)
   }
 }
 
+/*
+ * After all other signals have initialized, we have cross-coupled
+ * inverter pairs that are state-holding that need to be initialized.
+ */
+void ActSim::_init_randpairs ()
+{
+  /*-- random pair initialization --*/
+  for (int i=0; i < A_LEN (_rand_pair)/2; i++) {
+    int v = random() % 2;
+    if ((getBool (_rand_pair[2*i]) == 2) && (getBool (_rand_pair[2*i+1]) == 2)) {
+      if (setBool (_rand_pair[2*i], v) && setBool (_rand_pair[2*i+1], 1-v)) {
+	SimDES **arr = getFO (_rand_pair[2*i], 0);
+	for (int j=0; j < numFanout (_rand_pair[2*i], 0); j++) {
+	  ActSimDES *x = dynamic_cast<ActSimDES *>(arr[j]);
+	  Assert (x, "What?");
+	  x->propagate ();
+	}
+	arr = getFO (_rand_pair[2*i+1], 0);
+	for (int j=0; j < numFanout (_rand_pair[2*i+1], 0); j++) {
+	  ActSimDES *x = dynamic_cast<ActSimDES *>(arr[j]);
+	  Assert (x, "What?");
+	  x->propagate ();
+	}
+      }
+    }
+  }
+}
+
+
 void ActSim::runInit ()
 {
   ActNamespace *g = ActNamespace::Global();
@@ -223,6 +252,7 @@ void ActSim::runInit ()
 	warning ("Pending production rule events during reset phase?");
       }
     }
+    _init_randpairs ();
     setMode (0);
     for (li = list_first (_chp_sim_objects); li; li = list_next (li)) {
       ChpSim *cx = (ChpSim *) list_value (li);
@@ -310,6 +340,7 @@ void ActSim::runInit ()
     }
   }
   FREE (lia);
+  _init_randpairs ();
   setMode (0);
   for (li = list_first (_chp_sim_objects); li; li = list_next (li)) {
     ChpSim *cx = (ChpSim *) list_value (li);
