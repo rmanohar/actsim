@@ -3610,7 +3610,7 @@ void ChpSim::_compute_used_variables (act_chp_lang_t *c)
   ihash_iter_init (_tmpused, &iter);
   //printf ("going through...\n");
   while ((b = ihash_iter_next (_tmpused, &iter))) {
-    int off = getGlobalOffset (b->key, b->i < 2 ? b->i : 2);
+    int off = getGlobalOffset ((b->key >> 2), b->i < 2 ? b->i : 2);
     if (b->i == 0 || b->i == 1) {
       _sc->incFanout (off, b->i, this);
     }
@@ -3743,8 +3743,8 @@ static void _mark_vars_used (ActSimCore *_sc, ActId *id, struct iHashtable *H)
 	sz--;
 	if (loff_i >= 0) {
 	  for (int i=0; i < sc.numInts(); i++) {
-	    if (!ihash_lookup (H, loff_i + i)) {
-	      b = ihash_add (H, loff_i + i);
+	    if (!ihash_lookup (H, ((loff_i + i)) << 2) | 1) {
+	      b = ihash_add (H, ((loff_i + i) << 2) | 1);
 	      b->i = 1; /* int */
 	    }
 	  }
@@ -3752,8 +3752,8 @@ static void _mark_vars_used (ActSimCore *_sc, ActId *id, struct iHashtable *H)
 	}
 	if (loff_b >= 0) {
 	  for (int i=0; i < sc.numBools(); i++) {
-	    if (!ihash_lookup (H, loff_b + i)) {
-	      b = ihash_add (H, loff_b + i);
+	    if (!ihash_lookup (H, (loff_b + i)<< 2)) {
+	      b = ihash_add (H, (loff_b + i) << 2);
 	      b->i = 0; /* bool */
 	    }
 	  }
@@ -3767,8 +3767,8 @@ static void _mark_vars_used (ActSimCore *_sc, ActId *id, struct iHashtable *H)
       sz = vx->t->arrayInfo()->size();
       while (sz > 0) {
 	sz--;
-	if (!ihash_lookup (H, loff+sz)) {
-	  b = ihash_add (H, loff+sz);
+	if (!ihash_lookup (H, ((loff+sz) << 2) | type)) {
+	  b = ihash_add (H, ((loff+sz) << 2) | type);
 	  b->i = type;
 	}
       }
@@ -3840,8 +3840,8 @@ static void _mark_vars_used (ActSimCore *_sc, ActId *id, struct iHashtable *H)
     }
     else {
       loff = _sc->getLocalOffset (id, _sc->cursi(), &type);
-      if (!ihash_lookup (H, loff)) {
-	b = ihash_add (H, loff);
+      if (!ihash_lookup (H, (loff << 2)|type)) {
+	b = ihash_add (H, (loff << 2)|type);
 	b->i = type;
       }
       /* channels might be fragmented */
