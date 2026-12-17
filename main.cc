@@ -62,6 +62,7 @@ static void usage (char *name)
   fprintf (stderr, " -S <sdf>  : use delay from the specified SDF file.\n");
   fprintf (stderr, " -p <proc> : set <proc> as the top-level for simulation.\n");
   fprintf (stderr, " -m        : monitor exclusive high/low spec constraints.\n");
+  fprintf (stderr, " -x        : ignore all rand_pair(...) directives.\n");
   exit (1);
 }
 
@@ -2213,8 +2214,13 @@ int main (int argc, char **argv)
   double d;
   int do_inline = 0;
   int monitors = 0;
-  while ((ch = getopt (argc, argv, "mS:p:nit:")) != -1) {
+  int ignore_rand_pair = 0;
+  
+  while ((ch = getopt (argc, argv, "mxS:p:nit:")) != -1) {
     switch (ch) {
+    case 'x':
+      ignore_rand_pair = 1;
+      break;
     case 'm':
       monitors = 1;
       break;
@@ -2333,7 +2339,7 @@ int main (int argc, char **argv)
 
   glob_sim = new ActSim (p, sdf_data);
   glob_dummy = new DummyObject ();
-  glob_sim->runInit ();
+  glob_sim->runInit (ignore_rand_pair ? false : true);
   ActExclConstraint::_sc = glob_sim;
 
 

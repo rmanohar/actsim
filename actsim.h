@@ -819,12 +819,10 @@ public:
   act_connection *Step (long nsteps);
   act_connection *Advance (long delay);
 
-  void runInit (void);		// run initialization block. This runs
+  void runInit (bool rand_pair = true);	// run initialization block. This runs
 				// all the actions upto the final
 				// one. The final block is simply
 				// scheduled.
-
-   
 
   void saveSim (FILE *);
   void restoreSim (FILE *);

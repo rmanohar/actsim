@@ -177,7 +177,7 @@ void ActSim::_init_randpairs ()
 }
 
 
-void ActSim::runInit ()
+void ActSim::runInit (bool do_rand_pair)
 {
   ActNamespace *g = ActNamespace::Global();
   act_initialize *x;
@@ -252,7 +252,9 @@ void ActSim::runInit ()
 	warning ("Pending production rule events during reset phase?");
       }
     }
-    _init_randpairs ();
+    if (do_rand_pair) {
+      _init_randpairs ();
+    }
     setMode (0);
     for (li = list_first (_chp_sim_objects); li; li = list_next (li)) {
       ChpSim *cx = (ChpSim *) list_value (li);
@@ -340,7 +342,9 @@ void ActSim::runInit ()
     }
   }
   FREE (lia);
-  _init_randpairs ();
+  if (do_rand_pair) {
+    _init_randpairs ();
+  }
   setMode (0);
   for (li = list_first (_chp_sim_objects); li; li = list_next (li)) {
     ChpSim *cx = (ChpSim *) list_value (li);
