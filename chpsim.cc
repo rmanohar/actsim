@@ -3743,7 +3743,7 @@ static void _mark_vars_used (ActSimCore *_sc, ActId *id, struct iHashtable *H)
 	sz--;
 	if (loff_i >= 0) {
 	  for (int i=0; i < sc.numInts(); i++) {
-	    if (!ihash_lookup (H, ((loff_i + i)) << 2) | 1) {
+	    if (!ihash_lookup (H, ((loff_i + i) << 2) | 1)) {
 	      b = ihash_add (H, ((loff_i + i) << 2) | 1);
 	      b->i = 1; /* int */
 	    }
